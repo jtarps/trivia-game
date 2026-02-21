@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  name      String
+  slug      String     @unique
+  emoji     String     @default("")
+  questions Question[]
+}
+
+model Question {
+  id         Int      @id @default(autoincrement())
+  text       String
+  difficulty String   // easy, medium, hard
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+  answers    Answer[]
+}
+
+model Answer {
+  id         Int      @id @default(autoincrement())
+  text       String
+  isCorrect  Boolean  @default(false)
+  questionId Int
+  question   Question @relation(fields: [questionId], references: [id])
+}
+
+model GameSession {
+  id             Int      @id @default(autoincrement())
+  visitorId      String
+  playerName     String   @default("Anonymous")
+  score          Int
+  totalQuestions Int
+  category       String
+  difficulty     String
+  completedAt    DateTime @default(now())
+}
+
+model Feedback {
+  id        Int      @id @default(autoincrement())
+  message   String
+  page      String   @default("")
+  createdAt DateTime @default(now())
+}
